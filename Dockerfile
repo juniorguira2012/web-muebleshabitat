@@ -1,27 +1,16 @@
-FROM node:20-slim
+FROM node:24-slim AS builder
 
-# Instalamos git
-RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /app
-
-# Truco de bypass de caché para forzar el git clone cuando actualices
-ENV CACHE_BYPASS=20261023v1.0.0
-
-# Clonamos tu repositorio de Muebles Hábitat
-RUN rm -rf ./* && git clone https://github.com/juniorguira2012/web-muebleshabitat.git .
-
-# 1. Entramos a la carpeta frontend e instalamos dependencias
 WORKDIR /app/frontend
-RUN npm install
-
-# 2. Compilamos con Vite (Genera la carpeta /app/frontend/dist)
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
 RUN npm run build
 
-# 3. Instalamos 'serve' globalmente para servir la carpeta estática dist en el puerto 3000
-RUN npm install -g serve
+FROM nginx:alpine
 
-EXPOSE 3000
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/frontend/dist /usr/share/nginx/html
 
-# 4. Servimos la SPA en el puerto 3000 redirigiendo rutas al index.html
-CMD ["serve", "-s", "dist", "-l", "3000"]
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

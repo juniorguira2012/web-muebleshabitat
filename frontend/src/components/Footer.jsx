@@ -1,28 +1,11 @@
-import React from 'react';
 import { MessageCircle, ShieldCheck } from 'lucide-react';
 import Logo from './Logo';
 
-export default function Footer() {
-  const topProducts = [
-    {
-      id: 1,
-      name: 'Sofá Modular Velvet Gris',
-      price: 00,
-      image: 'https://i.ibb.co/TDw8tRQx/ambo-ampeng-KEGGJPKxc-Sc-unsplash.jpg'
-    },
-    {
-      id: 2,
-      name: 'Juego de Comedor Madera Roble 4 Sillas',
-      price: 00,
-      image: 'https://i.ibb.co/JWvLDwtZ/onno-z-GKRmwzpl-Vc-unsplash.jpg'
-    },
-    {
-      id: 3,
-      name: 'Estufa de Gas 30" Acero Inoxidable',
-      price: 00,
-      image: 'https://images.unsplash.com/photo-1588854337236-6889d631faa8?auto=format&fit=crop&q=80&w=200'
-    }
-  ];
+export default function Footer({ products = [] }) {
+  const topProducts = products
+    .filter(product => Number(product.soldCount) > 0)
+    .sort((first, second) => Number(second.soldCount) - Number(first.soldCount))
+    .slice(0, 3);
 
   return (
     <footer className="relative bg-[#3C3C3B] text-gray-300 text-xs w-full pt-12 border-t border-gray-700 font-sans">
@@ -100,13 +83,13 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* COLUMNA 4: PRODUCTOS MEJOR VALORADOS */}
+        {/* COLUMNA 4: PRODUCTOS MÁS VENDIDOS */}
         <div className="space-y-3">
           <h4 className="font-bold text-white text-xs tracking-wider uppercase pb-2 border-b border-gray-600/60">
-            PRODUCTOS MEJOR VALORADOS
+            PRODUCTOS MÁS VENDIDOS
           </h4>
           <div className="space-y-3">
-            {topProducts.map(prod => (
+            {topProducts.length ? topProducts.map(prod => (
               <a 
                 key={prod.id} 
                 href="#" 
@@ -122,12 +105,12 @@ export default function Footer() {
                     {prod.name}
                   </h5>
                   <span className="text-[#F39453] font-extrabold text-xs">
-                    RD${prod.price.toLocaleString()}
+                    RD${Number(prod.price || 0).toLocaleString('es-DO')}
                   </span>
-                  <span className="text-[9px] text-gray-400 block">Imp. incluido</span>
+                  <span className="text-[9px] text-gray-400 block">{Number(prod.soldCount)} unidades vendidas</span>
                 </div>
               </a>
-            ))}
+            )) : <p className="text-[11px] text-gray-400">Aún no hay ventas registradas.</p>}
           </div>
         </div>
 

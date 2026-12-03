@@ -1,0 +1,51 @@
+.offer-carousel-window {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.offer-carousel-track {
+  display: flex;
+  width: max-content;
+  animation: offer-carousel-scroll 16s linear infinite;
+  will-change: transform;
+}
+
+.offer-carousel-copy {
+  box-sizing: border-box;
+  flex: 0 0 max-content;
+  min-width: 50vw;
+  margin: 0;
+  padding-right: 4rem;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+@keyframes offer-carousel-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-carousel-track {
+    width: 100%;
+    justify-content: center;
+    animation: none;
+    transform: none;
+  }
+
+  .offer-carousel-copy {
+    min-width: 0;
+    padding: 0 0.5rem;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .offer-carousel-copy[aria-hidden='true'] {
+    display: none;
+  }
+}

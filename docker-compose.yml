@@ -1,19 +1,55 @@
-version: '3.8'
-
 services:
+  api:
+    image: juniordone/muebleshabitat-api:v2.0.4
+    environment:
+      PORT: "4000"
+      DATABASE_URL: "${DATABASE_URL:?Set DATABASE_URL in Portainer}"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:?Set ADMIN_USERNAME in Portainer}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in Portainer}"
+      PGDATABASE: habitat_web
+
+    volumes:
+      - habitat_uploads:/app/uploads
+    networks:
+      network_public:
+        aliases:
+          - habitat-api
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: any
+      labels:
+        - "traefik.enable=true"
+        - "traefik.docker.network=network_public"
+        - "traefik.http.routers.habitat-api.rule=Host(`api.muebleshabitat.com`)"
+        - "traefik.http.routers.habitat-api.entrypoints=websecure"
+        - "traefik.http.routers.habitat-api.tls=true"
+        - "traefik.http.routers.habitat-api.tls.certresolver=letsencryptresolver"
+        - "traefik.http.routers.habitat-api.service=habitat-api-svc"
+        - "traefik.http.services.habitat-api-svc.loadbalancer.server.port=4000"
+
   web:
-    image: muebleshabitat-web:v1.0.0
+    image: juniordone/muebleshabitat-web:v2.0.5
     networks:
       - network_public
     deploy:
+      mode: replicated
+      replicas: 1
       restart_policy:
-        condition: on-failure
+        condition: any
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.muebleshabitat.rule=Host(`muebleshabitat.com`) || Host(`www.muebleshabitat.com`)"
-        - "traefik.http.routers.muebleshabitat.entrypoints=websecure"
-        - "traefik.http.routers.muebleshabitat.tls.certresolver=letsencryptresolver"
-        - "traefik.http.services.muebleshabitat.loadbalancer.server.port=3000"
+        - "traefik.docker.network=network_public"
+        - "traefik.http.routers.habitat-web.rule=Host(`muebleshabitat.com`) || Host(`www.muebleshabitat.com`)"
+        - "traefik.http.routers.habitat-web.entrypoints=websecure"
+        - "traefik.http.routers.habitat-web.tls=true"
+        - "traefik.http.routers.habitat-web.tls.certresolver=letsencryptresolver"
+        - "traefik.http.routers.habitat-web.service=habitat-web-svc"
+        - "traefik.http.services.habitat-web-svc.loadbalancer.server.port=80"
+
+volumes:
+  habitat_uploads:
 
 networks:
   network_public:

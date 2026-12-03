@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "start": "npm --prefix backend start"
+  },
   "devDependencies": {
     "autoprefixer": "^10.6.1",
     "postcss": "^8.5.31",

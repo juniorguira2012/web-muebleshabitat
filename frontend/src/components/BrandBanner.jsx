@@ -1,8 +1,24 @@
-import React from 'react';
 import { CheckCircle2, PhoneCall } from 'lucide-react';
 import Logo from './Logo';
 
-export default function BrandBanner() {
+function safeSocialLink(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+export default function BrandBanner({ socialLinks = {} }) {
+  const links = {
+    tiktok: safeSocialLink(socialLinks.tiktok),
+    facebook: safeSocialLink(socialLinks.facebook),
+    instagram: safeSocialLink(socialLinks.instagram),
+  };
+  const hasSocialLinks = Object.values(links).some(Boolean);
+
   return (
     <section className="bg-white py-8 border-y border-gray-200/80 shadow-sm overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 items-center text-center">
@@ -60,31 +76,33 @@ export default function BrandBanner() {
           </div>
 
           {/* Sección Redes Sociales con Iconos Reales (TikTok, FB, IG) */}
-          <div className="space-y-1.5 pt-1">
-            <span className="text-[11px] font-bold text-[#529332] block">
-              Síguenos en nuestras redes sociales:
-            </span>
-
-            <div className="flex items-center justify-center gap-4 text-xs font-bold text-gray-800">
-              {/* TikTok */}
-              <a href="https://tiktok.com" target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:opacity-80 transition">
-                <span className="bg-black text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px]">🎵</span>
-                <span>habitat_oficial</span>
-              </a>
-
-              {/* Facebook */}
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:opacity-80 transition">
-                <span className="bg-[#1877F2] text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">f</span>
-                <span>Habitat01</span>
-              </a>
-
-              {/* Instagram */}
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:opacity-80 transition">
-                <span className="bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px]">📸</span>
-                <span>@habitat_oficial</span>
-              </a>
+          {hasSocialLinks && (
+            <div className="space-y-1.5 pt-1">
+              <span className="text-[11px] font-bold text-[#529332] block">
+                Síguenos en nuestras redes sociales:
+              </span>
+              <div className="flex items-center justify-center gap-4 text-xs font-bold text-gray-800">
+                {links.tiktok && (
+                  <a href={links.tiktok} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:opacity-80 transition">
+                    <span className="bg-black text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px]">🎵</span>
+                    <span>habitat_oficial</span>
+                  </a>
+                )}
+                {links.facebook && (
+                  <a href={links.facebook} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:opacity-80 transition">
+                    <span className="bg-[#1877F2] text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">f</span>
+                    <span>Habitat01</span>
+                  </a>
+                )}
+                {links.instagram && (
+                  <a href={links.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:opacity-80 transition">
+                    <span className="bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px]">📸</span>
+                    <span>@habitat_oficial</span>
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
         </div>
 
